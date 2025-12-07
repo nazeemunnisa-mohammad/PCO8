@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+
+class ImageSlideAnimation extends StatefulWidget {
+  @override
+  _ImageSlideAnimationState createState() => _ImageSlideAnimationState();
+}
+
+class _ImageSlideAnimationState extends State<ImageSlideAnimation>
+    with SingleTickerProviderStateMixin {
+
+  late AnimationController _controller;
+  late Animation<Offset> _slideAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: Duration(seconds: 2),
+    );
+
+    _slideAnimation = Tween<Offset>(
+      begin: Offset(-1.5, 0),  // start off-screen on the left
+      end: Offset(0, 0),       // slide into its normal position
+    ).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+    );
+
+    _controller.forward(); // Start animation
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text("Image Slide Animation")),
+
+      body: Center(
+        child: SlideTransition(
+          position: _slideAnimation,
+          child: Container(
+            width: 250,
+            height: 250,
+            child: Image.network(
+              "https://picsum.photos/300",  // sample image URL
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
